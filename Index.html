@@ -1,0 +1,198 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Happy Birthday Lucy — Gift Card</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff5c8a;--accent-2:#ffd166;--glass:rgba(255,255,255,0.06)}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:radial-gradient(1200px 600px at 10% 10%, #081123 0%, var(--bg) 30%), linear-gradient(180deg,#071022,#071126 60%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:28px}.stage{width:100%;max-width:920px;display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center}
+@media (max-width:880px){.stage{grid-template-columns:1fr;max-width:520px}}
+
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:18px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04)}
+
+.hero{padding:28px;border-radius:14px;background:linear-gradient(135deg, #07162a, #07122a);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero h1{font-size:28px;margin:0 0 8px;text-align:center}
+.hero p{margin:0 0 18px;opacity:0.9;text-align:center}
+
+.gift-card{width:320px;height:200px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff8fb3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#081126;font-weight:700;box-shadow:0 10px 30px rgba(255,92,138,0.12);transform:translateY(0);transition:transform .35s ease}
+.gift-card.small{width:240px;height:150px}
+.amount{font-size:34px;letter-spacing:0.6px}
+.who{font-size:14px;opacity:0.9}
+
+.controls{display:flex;gap:12px;margin-top:18px}
+.btn{background:var(--glass);border:1px solid rgba(255,255,255,0.06);color:inherit;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#071126;border:none}
+
+.side{display:flex;flex-direction:column;gap:12px}
+.note{background:linear-gradient(180deg,#06101a,#071022);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.note h3{margin:0 0 8px}
+.note p{margin:0;opacity:0.85}
+
+.reveal{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border-radius:12px;border:1px dashed rgba(255,255,255,0.03);min-height:120px}
+.hidden{filter:blur(3px);opacity:0.3}
+
+/* confetti */
+.confetti-piece{position:absolute;width:10px;height:16px;opacity:0.95;border-radius:2px}
+
+footer{margin-top:10px;font-size:13px;color:rgba(230,238,248,0.6);text-align:center}
+
+/* small helpers */
+.muted{opacity:0.75;font-size:14px}
+.center{display:flex;align-items:center;justify-content:center}
+
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card hero">
+      <div style="position:absolute;inset:0;pointer-events:none;opacity:0.06;background-image:radial-gradient(circle at 20% 30%, #ffd166 0, transparent 25%),radial-gradient(circle at 80% 70%, #ff5c8a 0, transparent 20%);"></div>
+      <h1>Happy Birthday, Lucy!</h1>
+      <p>Open your gift card to see a special message and a cash surprise.</p><div class="gift-card" id="giftCard">
+    <div class="who">To: Lucy</div>
+    <div class="amount" id="amountDisplay">—</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="peekBtn">Peek</button>
+    <button class="btn primary" id="unlockBtn">Unlock Gift</button>
+  </div>
+
+  <footer>Made with love. Edit the amount in the script to customize.</footer>
+</div>
+
+<div class="side">
+  <div class="note">
+    <h3>What's inside</h3>
+    <p>This little page hides a surprise: a sweet birthday note and a cash amount. When Lucy unlocks it, confetti will fall and the message will appear. You can change the amount, currency, and message in the JS section of the file.</p>
+  </div>
+
+  <div class="reveal" id="revealBox">
+    <div id="revealContent" class="hidden">
+      <h2 id="revealTitle">Surprise!</h2>
+      <p id="revealMsg">You're amazing, Lucy — wishing you the best birthday ever.</p>
+      <p style="margin-top:8px;font-weight:700" id="revealCash">Amount: —</p>
+    </div>
+  </div>
+
+  <div class="note muted center">
+    <div style="max-width:320px">Tip: To change the cash amount, open this file and update the <code>giftAmount</code> and <code>currency</code> variables in the script near the bottom.</div>
+  </div>
+</div>
+
+  </div>  <script>
+    // === CONFIGURE HERE ===
+    const recipientName = 'Lucy';
+    const giftAmount = 5000; // change this number to the amount you want
+    const currency = '₦'; // change to $, €, etc.
+    const sweetMessage = "You're the best sister — enjoy your day!";
+    // =======================
+
+    // DOM
+    const amountDisplay = document.getElementById('amountDisplay');
+    const revealBox = document.getElementById('revealBox');
+    const revealContent = document.getElementById('revealContent');
+    const revealMsg = document.getElementById('revealMsg');
+    const revealCash = document.getElementById('revealCash');
+    const revealTitle = document.getElementById('revealTitle');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const peekBtn = document.getElementById('peekBtn');
+    const giftCard = document.getElementById('giftCard');
+
+    // initial state
+    amountDisplay.textContent = 'Tap to reveal';
+    revealMsg.textContent = sweetMessage;
+    revealCash.textContent = `Amount: ${currency}—`;
+    revealTitle.textContent = 'Surprise!';
+
+    // utilities
+    function formatAmount(n){
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function makeConfetti(xCount = 30){
+      const colors = ['#ffd166','#ff5c8a','#8fd3ff','#c7f9cc','#ffd1ff','#b39ddb'];
+      for(let i=0;i<xCount;i++){
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const w = 8 + Math.random()*12;
+        el.style.width = w + 'px';
+        el.style.height = Math.round(w*1.4) + 'px';
+        el.style.left = (Math.random()*100) + '%';
+        el.style.top = '-20px';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.transform = 'rotate('+(Math.random()*360)+'deg)';
+        el.style.zIndex = 1200;
+        el.style.transition = 'transform 2.5s linear, top 2.5s ease-in, opacity 0.8s ease-out';
+        document.body.appendChild(el);
+
+        // drop animation
+        requestAnimationFrame(()=>{
+          el.style.top = (60 + Math.random()*60) + '%';
+          el.style.opacity = 1;
+          el.style.transform = 'rotate('+(Math.random()*720)+'deg) translateY(0)';
+        });
+
+        // float away then remove
+        setTimeout(()=>{
+          el.style.opacity = 0;
+          el.remove();
+        }, 2800 + Math.random()*1200);
+      }
+    }
+
+    function unlockSequence(){
+      // animate card
+      giftCard.style.transform = 'translateY(-8px) scale(1.02)';
+      setTimeout(()=>giftCard.style.transform = 'translateY(0) scale(1)', 350);
+
+      // show confetti
+      makeConfetti(40);
+
+      // update visuals
+      amountDisplay.textContent = `${currency}${formatAmount(giftAmount)}`;
+      revealCash.textContent = `Amount: ${currency}${formatAmount(giftAmount)}`;
+      revealContent.classList.remove('hidden');
+      revealContent.style.transition = 'filter .4s ease, opacity .4s ease';
+      revealContent.style.filter = 'none';
+      revealContent.style.opacity = '1';
+
+      // small celebration effect
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = 'Unlocked';
+
+      // sparkle pulse
+      giftCard.animate([
+        {boxShadow: '0 10px 30px rgba(255,92,138,0.12)'},
+        {boxShadow: '0 18px 40px rgba(255,150,180,0.22)'},
+        {boxShadow: '0 10px 30px rgba(255,92,138,0.12)'}
+      ], {duration:900, iterations:2});
+    }
+
+    function peek(){
+      // quick preview without revealing amount
+      amountDisplay.textContent = 'Almost...';
+      giftCard.animate([
+        {transform: 'translateY(0) rotate(0deg)'},
+        {transform: 'translateY(-6px) rotate(-2deg)'},
+        {transform: 'translateY(0) rotate(0deg)'}
+      ],{duration:400});
+    }
+
+    // events
+    unlockBtn.addEventListener('click', unlockSequence);
+    peekBtn.addEventListener('click', peek);
+
+    // set recipient name dynamically in case you change conf
+    document.querySelectorAll('.who').forEach(el=>el.textContent = 'To: ' + recipientName);
+    document.title = `Happy Birthday ${recipientName}!`;
+
+    // small accessibility: keyboard unlock
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Enter') unlockSequence();
+    });
+  </script></body>
+  </html>
